@@ -111,6 +111,9 @@ func _setup_atmosphere_overlay() -> void:
 func _physics_process(delta: float) -> void:
 	if mission_ended:
 		return
+	if is_instance_valid(hud) and hud.time_remaining <= 0.0:
+		_complete_mission(false)
+		return
 		
 	# Guide arrow tracking
 	if is_instance_valid(player) and is_instance_valid(town_map):
