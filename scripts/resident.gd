@@ -21,6 +21,9 @@ var follow_distance: float = GameConfig.RESIDENT_FOLLOW_DISTANCE
 var move_speed: float = GameConfig.RESIDENT_MOVE_SPEED
 var walk_anim_time: float = 0.0
 var player_in_range: bool = false
+var trust: float = 0.35
+var panic: float = 0.0
+var injury: float = 0.0
 
 var interaction_area: Area2D
 
@@ -56,15 +59,23 @@ func _on_area_exited(area: Area2D) -> void:
 		player_in_range = false
 
 func _physics_process(delta: float) -> void:
+	var crisis_pressure := 0.0
+	var mission := get_parent()
+	var director: CrisisDirector = mission.get("crisis_director") if mission != null else null
+	if is_instance_valid(director):
+		crisis_pressure = director.escalation / 100.0
 	match current_state:
 		State.WAITING:
+			panic = clampf(panic + delta * (0.018 + crisis_pressure * 0.035), 0.0, 1.0)
 			velocity = Vector2.ZERO
 		State.FOLLOWING:
+			panic = maxf(0.0, panic - delta * 0.08)
 			if is_instance_valid(target_to_follow):
 				var dist := global_position.distance_to(target_to_follow.global_position)
 				if dist > follow_distance:
 					var dir := (target_to_follow.global_position - global_position).normalized()
-					var follow_speed := minf(move_speed, (dist - follow_distance) / maxf(delta, 0.0001))
+					var panic_factor := lerpf(1.0, 0.72, panic)
+					var follow_speed := minf(move_speed * panic_factor, (dist - follow_distance) / maxf(delta, 0.0001))
 					velocity = dir * follow_speed
 					walk_anim_time += delta * 8.0
 					move_and_slide()
@@ -97,6 +108,9 @@ func _draw() -> void:
 			var pulse := (sin(walk_anim_time * 0.5 + Time.get_ticks_msec() * 0.005) + 1.0) * 0.5
 			draw_circle(Vector2(0, -28), 9.0 + pulse * 2.0, Color(0.9, 0.2, 0.2, 0.9))
 			draw_string(ThemeDB.fallback_font, Vector2(-4, -23), "!", HORIZONTAL_ALIGNMENT_CENTER, 8, 14, Color.WHITE)
+			var panic_width := 28.0
+			draw_rect(Rect2(-panic_width * 0.5, -79, panic_width, 3), Color("#263238"))
+			draw_rect(Rect2(-panic_width * 0.5, -79, panic_width * panic, 3), Color("#FF5252"))
 			
 			if show_labels:
 				var box_w := 170.0
@@ -129,6 +143,9 @@ func assist_resident(leader: Node2D) -> Dictionary:
 	if current_state == State.WAITING:
 		current_state = State.FOLLOWING
 		target_to_follow = leader
+		trust = clampf(trust + 0.45, 0.0, 1.0)
+		panic = maxf(0.0, panic - 0.35)
+		injury = 0.2 if age >= 65 else 0.0
 		SoundManager.play_escort_link()
 		var data := {
 			"name": resident_name,
@@ -136,6 +153,9 @@ func assist_resident(leader: Node2D) -> Dictionary:
 			"vulnerability": vulnerability,
 			"initial_dialogue": initial_dialogue,
 			"safe_dialogue": safe_dialogue
+			,"trust": trust
+			,"panic": panic
+			,"injury": injury
 		}
 		resident_rescued.emit(data)
 		return data

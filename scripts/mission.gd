@@ -551,7 +551,11 @@ func _on_resident_rescued(r_data: Dictionary) -> void:
 
 func _on_resident_safe(r_data: Dictionary) -> void:
 	residents_saved_count += 1
-	score += 500
+	var rescue_bonus := 500
+	if float(r_data.get("trust", 0.0)) >= 0.75 and float(r_data.get("panic", 1.0)) < 0.35:
+		rescue_bonus += 100
+		hud.update_status("CALM EVACUATION — RESIDENT STABILIZED", Color("#86D7B3"))
+	score += rescue_bonus
 	hud.update_score_display(score)
 	_update_hud_counters()
 
