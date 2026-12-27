@@ -26,6 +26,7 @@ Campaign="*res://scripts/campaign.gd"
 SoundManager="*res://scripts/SoundManager.gd"
 FeedbackManager="*res://scripts/feedback_manager.gd"
 SceneTransition="*res://scripts/scene_transition.gd"
+Achievements="*res://scripts/achievements.gd"
 
 [display]
 

@@ -629,6 +629,7 @@ func _complete_mission(passed: bool) -> void:
 	}
 	
 	Campaign.record_report(mission_id, report)
+	Achievements.evaluate_report(report, mission_id)
 	SoundManager.play_sfx("success" if passed else "warning")
 	
 	# Show After-Action Debrief screen
