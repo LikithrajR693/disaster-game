@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /src
 COPY . .
 
-ARG GODOT_VERSION=4.7.2
+ARG GODOT_VERSION=4.4.1
 RUN curl -fL --retry 5 -o /tmp/godot.zip \
       https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip \
     && unzip /tmp/godot.zip -d /opt/godot \
