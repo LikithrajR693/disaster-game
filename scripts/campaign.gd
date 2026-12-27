@@ -10,6 +10,7 @@ var mission_id: int = 0
 var completed: Array[bool] = [false, false, false]
 var unlocked: Array[bool] = [true, false, false] # Unlocks sequentially
 var reports: Dictionary = {}
+var onboarding_complete: bool = false
 const SAVE_PATH := "user://campaign.cfg"
 const SAVE_VERSION := 1
 
@@ -118,6 +119,7 @@ func _ready() -> void:
 	var saved_contrast: Variant = settings.get_value("accessibility", "high_contrast", high_contrast_enabled)
 	if typeof(saved_contrast) == TYPE_BOOL:
 		high_contrast_enabled = saved_contrast
+	onboarding_complete = bool(settings.get_value("campaign", "onboarding_complete", false))
 
 func _save_settings() -> void:
 	var settings := ConfigFile.new()
@@ -126,6 +128,7 @@ func _save_settings() -> void:
 	settings.set_value("accessibility", "screen_shake", screen_shake_enabled)
 	settings.set_value("accessibility", "haptics", haptics_enabled)
 	settings.set_value("accessibility", "high_contrast", high_contrast_enabled)
+	settings.set_value("campaign", "onboarding_complete", onboarding_complete)
 	var save_result := settings.save("user://settings.cfg")
 	if save_result != OK:
 		push_error("Unable to save settings: %s" % error_string(save_result))

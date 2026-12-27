@@ -335,6 +335,11 @@ func _spawn_resident(name: String, age: int, vuln: String, init_d: String, safe_
 	active_residents.append(r)
 
 func _start_mission_intro() -> void:
+	if not Campaign.onboarding_complete:
+		var briefing := OnboardingOverlay.new()
+		briefing.completed.connect(_start_mission_intro)
+		add_child(briefing)
+		return
 	player.can_move = false
 	
 	match mission_id:
