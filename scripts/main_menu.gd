@@ -685,6 +685,22 @@ func _open_settings_modal() -> void:
 		contrast_toggle.text = "ENABLED" if pressed else "STANDARD"
 	)
 	contrast_row.add_child(contrast_toggle)
+
+	var performance_row := HBoxContainer.new()
+	vbox.add_child(performance_row)
+	var performance_lbl := Label.new()
+	performance_lbl.text = "PERFORMANCE PROFILE:"
+	performance_lbl.custom_minimum_size = Vector2(300, 36)
+	performance_lbl.add_theme_font_size_override("font_size", 16)
+	performance_row.add_child(performance_lbl)
+	var performance_btn := Button.new()
+	performance_btn.text = PerformanceManager.mode
+	performance_btn.custom_minimum_size = Vector2(220, 36)
+	performance_btn.pressed.connect(func():
+		performance_btn.text = PerformanceManager.cycle_mode()
+		SoundManager.play_ui_click()
+	)
+	performance_row.add_child(performance_btn)
 	
 	# Tactical Controls Cheatsheet
 	var cheat_panel := Panel.new()
