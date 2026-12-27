@@ -300,7 +300,7 @@ func _build_ui() -> void:
 	share_btn.text = "COPY RESULT CARD"
 	share_btn.custom_minimum_size = Vector2(220, 50)
 	share_btn.pressed.connect(func():
-		OS.set_clipboard(_build_share_card())
+		DisplayServer.clipboard_set(_build_share_card())
 		share_btn.text = "RESULT COPIED"
 		SoundManager.play_sfx("click")
 	)
