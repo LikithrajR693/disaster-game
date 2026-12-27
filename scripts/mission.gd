@@ -12,6 +12,7 @@ var camera: Camera2D
 var hud: HUDController
 var hud_canvas: CanvasLayer
 var atmosphere_vignette: AtmosphereVignette
+var crisis_director: CrisisDirector
 
 # Game State
 var score: int = 1000
@@ -41,6 +42,11 @@ func _ready() -> void:
 	_setup_player()
 	_setup_hud()
 	_setup_atmosphere_overlay()
+	crisis_director = CrisisDirector.new()
+	crisis_director.setup(mission_id)
+	crisis_director.escalation_changed.connect(_on_escalation_changed)
+	crisis_director.emergency_event.connect(_on_emergency_event)
+	add_child(crisis_director)
 	_populate_scenario()
 	call_deferred("_start_mission_intro")
 
@@ -392,6 +398,7 @@ func _start_mission_intro() -> void:
 				options,
 				func(is_safe: bool):
 					evacuation_active = true
+					_activate_crisis()
 					player.can_move = true
 					hud.update_status("EVACUATION ACTIVE — PROCEED TO ELEVATED SHELTER", Color("#4BA3E3"))
 					hud.update_mission_info(Campaign.MISSION_METADATA[1]["title"], "FLOOD", "Guide residents to elevated Community Shelter via ridge route")
@@ -428,10 +435,27 @@ func _start_mission_intro() -> void:
 				options,
 				func(is_safe: bool):
 					evacuation_active = true
+					_activate_crisis()
 					player.can_move = true
 					hud.update_status("FIRE EVACUATION ACTIVE — USE STAIRWELLS ONLY", Color("#E0533C"))
 					hud.update_mission_info(Campaign.MISSION_METADATA[2]["title"], "FIRE", "Evacuate occupants via stairs to external assembly area")
 			)
+
+func _activate_crisis() -> void:
+	if is_instance_valid(crisis_director):
+		crisis_director.activate()
+
+func _on_escalation_changed(value: float, label: String) -> void:
+	if is_instance_valid(hud) and not mission_ended:
+		hud.update_incident_severity(value, label)
+
+func _on_emergency_event(message: String, color: Color) -> void:
+	if mission_ended or not is_instance_valid(hud):
+		return
+	hud.update_status(message, color)
+	SoundManager.play_hazard_alert()
+	if is_instance_valid(crisis_director):
+		crisis_director.add_pressure(4.0)
 
 func _show_decision(title: String, prompt: String, options: Array[Dictionary], on_resolved: Callable) -> void:
 	var dlg := DecisionDialog.new()
@@ -450,6 +474,7 @@ func _show_decision(title: String, prompt: String, options: Array[Dictionary], o
 	add_child(dlg)
 
 func _start_earthquake_shaking(safe_choice: bool) -> void:
+	_activate_crisis()
 	is_shaking = true
 	shaking_timer = GameConfig.EARTHQUAKE_SHAKE_DURATION
 	shake_intensity = 8.0

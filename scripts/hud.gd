@@ -49,6 +49,8 @@ var current_score: int = 1000
 
 var status_text: String = "EMERGENCY ACTIVE"
 var status_color: Color = Color("#F4B860")
+var incident_severity := 0.0
+var incident_severity_label := "CONTAINED"
 
 # Nodes
 var timer_label: Label
@@ -410,6 +412,12 @@ func update_status(text: String, color: Color = Color("#F4B860")) -> void:
 	status_color = color
 	status_badge.text = "●  " + status_text
 	status_badge.add_theme_color_override("font_color", status_color)
+
+func update_incident_severity(value: float, label: String) -> void:
+	incident_severity = clampf(value, 0.0, 100.0)
+	incident_severity_label = label
+	if is_instance_valid(status_badge) and status_text.begins_with("●") == false:
+		status_badge.text = "●  %s  |  INCIDENT %s %02d%%" % [status_text, incident_severity_label, int(incident_severity)]
 
 func update_counters(hazards: int, req_hazards: int, residents: int, req_residents: int, sup_count: int, _req_sup: int) -> void:
 	hazards_count = hazards
