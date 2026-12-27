@@ -165,12 +165,22 @@ func _load_campaign() -> void:
 		return
 	if int(save.get_value("campaign", "version", 0)) != SAVE_VERSION:
 		return
-	mission_id = int(save.get_value("campaign", "mission_id", 0))
+	mission_id = clampi(int(save.get_value("campaign", "mission_id", 0)), 0, MISSION_METADATA.size() - 1)
 	completed = _bool_array(save.get_value("campaign", "completed", completed), completed)
 	unlocked = _bool_array(save.get_value("campaign", "unlocked", unlocked), unlocked)
 	var saved_reports: Variant = save.get_value("campaign", "reports", {})
 	if saved_reports is Dictionary:
-		reports = saved_reports
+		reports.clear()
+		for key in saved_reports:
+			var report_id := int(key)
+			var report_value: Variant = saved_reports[key]
+			if report_id >= 0 and report_id < MISSION_METADATA.size() and report_value is Dictionary:
+				reports[report_id] = report_value
+	for i in range(unlocked.size()):
+		if completed[i]:
+			unlocked[i] = true
+	if unlocked.size() > 0:
+		unlocked[0] = true
 
 func _save_campaign() -> void:
 	var save := ConfigFile.new()
