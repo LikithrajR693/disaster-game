@@ -52,6 +52,8 @@ func impact(
 	inherited_velocity: Vector2 = Vector2.ZERO,
 	heavy: bool = false
 ) -> void:
+	if Campaign.haptics_enabled and OS.has_feature("mobile"):
+		Input.vibrate_handheld(70 if heavy else 35, 0.7 if heavy else 0.35)
 	spawn_burst(world_position, tint, inherited_velocity)
 	flash(tint)
 	if heavy:

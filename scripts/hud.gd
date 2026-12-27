@@ -410,6 +410,8 @@ func _objective_preview() -> String:
 func update_status(text: String, color: Color = Color("#F4B860")) -> void:
 	status_text = text
 	status_color = color
+	if Campaign.high_contrast_enabled:
+		status_color = Color.WHITE if color.get_luminance() < 0.55 else color
 	status_badge.text = "●  " + status_text
 	status_badge.add_theme_color_override("font_color", status_color)
 

@@ -38,6 +38,15 @@ var screen_shake_enabled: bool = true: # Full or Reduced
 		screen_shake_enabled = val
 		settings_changed.emit()
 		_save_settings()
+var haptics_enabled: bool = true:
+	set(val):
+		haptics_enabled = val
+		_save_settings()
+var high_contrast_enabled: bool = false:
+	set(val):
+		high_contrast_enabled = val
+		settings_changed.emit()
+		_save_settings()
 
 var tactical_scan_active: bool = false
 var modal_active: bool = false
@@ -103,12 +112,20 @@ func _ready() -> void:
 	var saved_shake: Variant = settings.get_value("accessibility", "screen_shake", screen_shake_enabled)
 	if typeof(saved_shake) == TYPE_BOOL:
 		screen_shake_enabled = saved_shake
+	var saved_haptics: Variant = settings.get_value("accessibility", "haptics", haptics_enabled)
+	if typeof(saved_haptics) == TYPE_BOOL:
+		haptics_enabled = saved_haptics
+	var saved_contrast: Variant = settings.get_value("accessibility", "high_contrast", high_contrast_enabled)
+	if typeof(saved_contrast) == TYPE_BOOL:
+		high_contrast_enabled = saved_contrast
 
 func _save_settings() -> void:
 	var settings := ConfigFile.new()
 	settings.set_value("audio", "enabled", sound_enabled)
 	settings.set_value("audio", "volume", sfx_volume)
 	settings.set_value("accessibility", "screen_shake", screen_shake_enabled)
+	settings.set_value("accessibility", "haptics", haptics_enabled)
+	settings.set_value("accessibility", "high_contrast", high_contrast_enabled)
 	var save_result := settings.save("user://settings.cfg")
 	if save_result != OK:
 		push_error("Unable to save settings: %s" % error_string(save_result))

@@ -647,6 +647,38 @@ func _open_settings_modal() -> void:
 	)
 	UIFeedback.attach(shake_btn, Color("#F4B860"), false)
 	shake_row.add_child(shake_btn)
+
+	var haptic_row := HBoxContainer.new()
+	vbox.add_child(haptic_row)
+	var haptic_lbl := Label.new()
+	haptic_lbl.text = "MOBILE HAPTIC FEEDBACK:"
+	haptic_lbl.custom_minimum_size = Vector2(300, 36)
+	haptic_lbl.add_theme_font_size_override("font_size", 16)
+	haptic_row.add_child(haptic_lbl)
+	var haptic_toggle := CheckButton.new()
+	haptic_toggle.text = "ENABLED" if Campaign.haptics_enabled else "DISABLED"
+	haptic_toggle.button_pressed = Campaign.haptics_enabled
+	haptic_toggle.toggled.connect(func(pressed: bool):
+		Campaign.haptics_enabled = pressed
+		haptic_toggle.text = "ENABLED" if pressed else "DISABLED"
+	)
+	haptic_row.add_child(haptic_toggle)
+
+	var contrast_row := HBoxContainer.new()
+	vbox.add_child(contrast_row)
+	var contrast_lbl := Label.new()
+	contrast_lbl.text = "HIGH-CONTRAST ALERTS:"
+	contrast_lbl.custom_minimum_size = Vector2(300, 36)
+	contrast_lbl.add_theme_font_size_override("font_size", 16)
+	contrast_row.add_child(contrast_lbl)
+	var contrast_toggle := CheckButton.new()
+	contrast_toggle.text = "ENABLED" if Campaign.high_contrast_enabled else "STANDARD"
+	contrast_toggle.button_pressed = Campaign.high_contrast_enabled
+	contrast_toggle.toggled.connect(func(pressed: bool):
+		Campaign.high_contrast_enabled = pressed
+		contrast_toggle.text = "ENABLED" if pressed else "STANDARD"
+	)
+	contrast_row.add_child(contrast_toggle)
 	
 	# Tactical Controls Cheatsheet
 	var cheat_panel := Panel.new()
