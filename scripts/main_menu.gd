@@ -237,6 +237,7 @@ func _build_ui() -> void:
 	_create_tactical_button(menu_vbox, "DAILY INCIDENT", _on_daily_challenge)
 	_create_tactical_button(menu_vbox, "PREPAREDNESS HANDBOOK", _on_handbook)
 	_create_tactical_button(menu_vbox, "SYSTEM SETTINGS", _on_settings)
+	_create_tactical_button(menu_vbox, "PRIVACY POLICY", _on_privacy_policy)
 	_create_tactical_button(menu_vbox, "EXIT TO DESKTOP", _on_exit)
 
 	var menu_divider := HSeparator.new()
@@ -412,6 +413,12 @@ func _on_profile() -> void:
 	var profile := ResponderProfile.new()
 	profile.closed.connect(func(): pass)
 	add_child(profile)
+
+func _on_privacy_policy() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.open('/privacy-policy.html', '_blank')")
+	else:
+		OS.shell_open("https://disaster-game.onrender.com/privacy-policy.html")
 
 func _on_daily_challenge() -> void:
 	Campaign.mission_id = DailyChallenge.mission_for_today()
