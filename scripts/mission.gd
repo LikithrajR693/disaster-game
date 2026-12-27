@@ -20,6 +20,8 @@ var hazards_inspected_count: int = 0
 var residents_saved_count: int = 0
 var supplies_collected_count: int = 0
 var decisions_log: Array[Dictionary] = []
+var critical_decisions: int = 0
+var operational_delay: float = 0.0
 
 var active_hazards: Array[Hazard] = []
 var active_residents: Array[Resident] = []
@@ -469,6 +471,12 @@ func _show_decision(title: String, prompt: String, options: Array[Dictionary], o
 			"exp": exp,
 			"score": sc
 		})
+		if not is_safe:
+			critical_decisions += 1
+			operational_delay += 45.0
+			if is_instance_valid(crisis_director):
+				crisis_director.add_pressure(12.0)
+			hud.update_status("PROTOCOL VIOLATION — CONSEQUENCE ACTIVE", Color("#FF5252"))
 		on_resolved.call(is_safe)
 	)
 	add_child(dlg)
@@ -589,6 +597,7 @@ func _complete_mission(passed: bool) -> void:
 			grade = "A (EXEMPLARY)"
 		else:
 			grade = "B (COMPLIANT)"
+	var outcome := _build_outcome(passed)
 			
 	var report := {
 		"passed": passed,
@@ -598,6 +607,9 @@ func _complete_mission(passed: bool) -> void:
 		"residents": residents_saved_count,
 		"supplies": supplies_collected_count,
 		"decisions": decisions_log
+		,"outcome": outcome
+		,"critical_decisions": critical_decisions
+		,"operational_delay": operational_delay
 	}
 	
 	Campaign.record_report(mission_id, report)
@@ -610,6 +622,17 @@ func _complete_mission(passed: bool) -> void:
 	debrief.replay_requested.connect(_on_replay_mission)
 	debrief.menu_requested.connect(_on_return_to_menu)
 	hud.add_child(debrief)
+
+func _build_outcome(passed: bool) -> String:
+	if not passed:
+		return "MISSION INCOMPLETE — THE DISTRICT REMAINS AT RISK"
+	if critical_decisions == 0 and residents_saved_count >= active_residents.size() and hazards_inspected_count >= active_hazards.size():
+		return "EXCEPTIONAL RESPONSE — ZERO PROTOCOL VIOLATIONS"
+	if critical_decisions == 0:
+		return "OPERATIONAL SUCCESS — PROTOCOLS MAINTAINED"
+	if residents_saved_count >= int(Campaign.MISSION_METADATA[mission_id]["required_residents"]):
+		return "SURVIVAL WITH LOSSES — RECOVERY REMAINS POSSIBLE"
+	return "CRITICAL RESPONSE FAILURE — IMMEDIATE REVIEW REQUIRED"
 
 func _on_continue_campaign() -> void:
 	if mission_id < 2:

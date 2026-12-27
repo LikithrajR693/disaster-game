@@ -82,6 +82,7 @@ func _build_ui() -> void:
 	var passed: bool = report_data.get("passed", false)
 	var score: int = report_data.get("score", 0)
 	var grade: String = report_data.get("grade", "A")
+	var outcome: String = report_data.get("outcome", "MISSION ASSESSMENT PENDING")
 	
 	var header_bar := Panel.new()
 	header_bar.position = Vector2(0, 0)
@@ -112,11 +113,18 @@ func _build_ui() -> void:
 	score_lbl.add_theme_font_size_override("font_size", 20)
 	score_lbl.add_theme_color_override("font_color", Color("#F4B860"))
 	header_bar.add_child(score_lbl)
+	var outcome_lbl := Label.new()
+	outcome_lbl.text = outcome
+	outcome_lbl.position = Vector2(30, 72)
+	outcome_lbl.size = Vector2(1100, 28)
+	outcome_lbl.add_theme_font_size_override("font_size", 16)
+	outcome_lbl.add_theme_color_override("font_color", Color("#F4B860") if passed else Color("#FF6B6B"))
+	panel.add_child(outcome_lbl)
 	
 	# Left Column: Statistics & Action Log
 	var stats_title := Label.new()
 	stats_title.text = "FIELD EVALUATION BREAKDOWN"
-	stats_title.position = Vector2(30, 80)
+	stats_title.position = Vector2(30, 108)
 	stats_title.size = Vector2(520, 24)
 	stats_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats_title.clip_text = false
@@ -125,7 +133,7 @@ func _build_ui() -> void:
 	panel.add_child(stats_title)
 	
 	var stats_box := Panel.new()
-	stats_box.position = Vector2(30, 110)
+	stats_box.position = Vector2(30, 138)
 	stats_box.size = Vector2(530, 95)
 	var sb_style := StyleBoxFlat.new()
 	sb_style.bg_color = Color("#07121D")
