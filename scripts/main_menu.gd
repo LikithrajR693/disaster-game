@@ -553,8 +553,15 @@ func _open_mission_select_modal() -> void:
 		btn_vbox.add_child(act_sub)
 		
 		var idx: int = meta["id"]
+		var is_locked: bool = not Campaign.unlocked[idx]
+		act_btn.disabled = is_locked
+		if is_locked:
+			act_head.text += "  /  LOCKED"
+			act_btn.tooltip_text = "Complete the previous operation to unlock this mission"
 		UIFeedback.attach(act_btn, meta["color"], false)
 		act_btn.pressed.connect(func():
+			if not Campaign.unlocked[idx]:
+				return
 			SoundManager.play_ui_click()
 			Campaign.mission_id = idx
 			layer.queue_free()
