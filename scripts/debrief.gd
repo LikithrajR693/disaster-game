@@ -273,7 +273,7 @@ func _build_ui() -> void:
 	panel.add_child(nav_box)
 	
 	var cont_btn := Button.new()
-	cont_btn.text = "CONTINUE CAMPAIGN" if mission_id < 2 else "VIEW CAMPAIGN SUMMARY"
+	cont_btn.text = "RETURN TO COMMAND" if DailyChallenge.active else ("CONTINUE CAMPAIGN" if mission_id < 2 else "VIEW CAMPAIGN SUMMARY")
 	cont_btn.custom_minimum_size = Vector2(340, 50)
 	cont_btn.pressed.connect(func():
 		Campaign.modal_active = false

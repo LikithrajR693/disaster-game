@@ -657,6 +657,9 @@ func _build_outcome(passed: bool) -> String:
 	return "CRITICAL RESPONSE FAILURE — IMMEDIATE REVIEW REQUIRED"
 
 func _on_continue_campaign() -> void:
+	if DailyChallenge.active:
+		_on_return_to_menu()
+		return
 	if mission_id < 2:
 		Campaign.mission_id = mission_id + 1
 		SceneTransition.reload_scene()
