@@ -2,6 +2,11 @@ extends CanvasLayer
 class_name OnboardingOverlay
 
 signal completed
+var _seconds_left := 30
+var _timer: Timer
+var _progress_label: Label
+var _moved := false
+var _interacted := false
 
 func _ready() -> void:
 	layer = 120
@@ -50,6 +55,14 @@ func _build() -> void:
 	guide.add_theme_font_size_override("font_size", 15)
 	guide.add_theme_color_override("font_color", Color("#CBD5E1"))
 	card.add_child(guide)
+	_progress_label = Label.new()
+	_progress_label.text = "30-SECOND ORIENTATION  /  MOVE: PENDING  /  INTERACT: PENDING"
+	_progress_label.position = Vector2(90, 455)
+	_progress_label.size = Vector2(740, 24)
+	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_progress_label.add_theme_font_size_override("font_size", 12)
+	_progress_label.add_theme_color_override("font_color", Color("#80D8FF"))
+	card.add_child(_progress_label)
 	var button := Button.new()
 	button.text = "ACKNOWLEDGE BRIEFING  [ENTER]"
 	button.position = Vector2(280, 495)
@@ -58,11 +71,32 @@ func _build() -> void:
 	button.pressed.connect(_complete)
 	card.add_child(button)
 	button.grab_focus()
+	_timer = Timer.new()
+	_timer.wait_time = 1.0
+	_timer.timeout.connect(_tick)
+	add_child(_timer)
+	_timer.start()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("move_up") or event.is_action_pressed("move_down")):
+		_moved = true
+		_update_progress()
+	if event.is_action_pressed("interact"):
+		_interacted = true
+		_update_progress()
 	if event.is_action_pressed("ui_accept"):
 		_complete()
 		get_viewport().set_input_as_handled()
+
+func _tick() -> void:
+	_seconds_left -= 1
+	_update_progress()
+	if _seconds_left <= 0:
+		_complete()
+
+func _update_progress() -> void:
+	if is_instance_valid(_progress_label):
+		_progress_label.text = "%02d-SECOND ORIENTATION  /  MOVE: %s  /  INTERACT: %s" % [_seconds_left, "READY" if _moved else "PENDING", "READY" if _interacted else "PENDING"]
 
 func _complete() -> void:
 	Campaign.onboarding_complete = true
