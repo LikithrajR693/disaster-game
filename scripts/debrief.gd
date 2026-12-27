@@ -295,6 +295,17 @@ func _build_ui() -> void:
 	)
 	UIFeedback.attach(rep_btn, Color("#F4B860"), false)
 	nav_box.add_child(rep_btn)
+
+	var share_btn := Button.new()
+	share_btn.text = "COPY RESULT CARD"
+	share_btn.custom_minimum_size = Vector2(220, 50)
+	share_btn.pressed.connect(func():
+		OS.set_clipboard(_build_share_card())
+		share_btn.text = "RESULT COPIED"
+		SoundManager.play_sfx("click")
+	)
+	UIFeedback.attach(share_btn, Color("#4EA8DE"), false)
+	nav_box.add_child(share_btn)
 	
 	var menu_btn := Button.new()
 	menu_btn.text = "MAIN MENU"
@@ -308,6 +319,12 @@ func _build_ui() -> void:
 	UIFeedback.attach(menu_btn, Color("#F4B860"), false)
 	nav_box.add_child(menu_btn)
 	cont_btn.grab_focus()
+
+func _build_share_card() -> String:
+	var score: int = report_data.get("score", 0)
+	var grade: String = report_data.get("grade", "C")
+	var outcome: String = report_data.get("outcome", "MISSION COMPLETE")
+	return "READY OR NOT — THE LAST 10 MINUTES\nMISSION %d: %s\nGRADE: %s | SAFETY SCORE: %d\nRESIDENTS EVACUATED: %d | HAZARDS NEUTRALIZED: %d\n%s\n#ReadyOrNotGame #DisasterResponse" % [mission_id + 1, Campaign.MISSION_METADATA[mission_id]["title"], grade, score, report_data.get("residents", 0), report_data.get("hazards", 0), outcome]
 
 func _on_quiz_answered(correct: bool, explanation: String) -> void:
 	if quiz_answered:
