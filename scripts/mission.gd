@@ -629,6 +629,7 @@ func _complete_mission(passed: bool) -> void:
 	}
 	
 	Campaign.record_report(mission_id, report)
+	DailyChallenge.record_score(score)
 	Achievements.evaluate_report(report, mission_id)
 	SoundManager.play_sfx("success" if passed else "warning")
 	

@@ -28,6 +28,7 @@ FeedbackManager="*res://scripts/feedback_manager.gd"
 SceneTransition="*res://scripts/scene_transition.gd"
 Achievements="*res://scripts/achievements.gd"
 PerformanceManager="*res://scripts/performance_manager.gd"
+DailyChallenge="*res://scripts/daily_challenge.gd"
 
 [display]
 

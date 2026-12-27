@@ -234,6 +234,7 @@ func _build_ui() -> void:
 	_create_tactical_button(menu_vbox, "DEPLOY CAMPAIGN", _on_new_campaign)
 	_create_tactical_button(menu_vbox, "MISSION SELECT", _on_mission_select)
 	_create_tactical_button(menu_vbox, "RESPONDER PROFILE", _on_profile)
+	_create_tactical_button(menu_vbox, "DAILY INCIDENT", _on_daily_challenge)
 	_create_tactical_button(menu_vbox, "PREPAREDNESS HANDBOOK", _on_handbook)
 	_create_tactical_button(menu_vbox, "SYSTEM SETTINGS", _on_settings)
 	_create_tactical_button(menu_vbox, "EXIT TO DESKTOP", _on_exit)
@@ -411,6 +412,10 @@ func _on_profile() -> void:
 	var profile := ResponderProfile.new()
 	profile.closed.connect(func(): pass)
 	add_child(profile)
+
+func _on_daily_challenge() -> void:
+	Campaign.mission_id = DailyChallenge.mission_for_today()
+	SceneTransition.change_scene("res://scenes/mission.tscn")
 
 func _on_handbook() -> void:
 	var hb := PreparednessHandbook.new()
