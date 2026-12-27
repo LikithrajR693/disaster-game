@@ -233,6 +233,7 @@ func _build_ui() -> void:
 
 	_create_tactical_button(menu_vbox, "DEPLOY CAMPAIGN", _on_new_campaign)
 	_create_tactical_button(menu_vbox, "MISSION SELECT", _on_mission_select)
+	_create_tactical_button(menu_vbox, "RESPONDER PROFILE", _on_profile)
 	_create_tactical_button(menu_vbox, "PREPAREDNESS HANDBOOK", _on_handbook)
 	_create_tactical_button(menu_vbox, "SYSTEM SETTINGS", _on_settings)
 	_create_tactical_button(menu_vbox, "EXIT TO DESKTOP", _on_exit)
@@ -405,6 +406,11 @@ func _on_new_campaign() -> void:
 
 func _on_mission_select() -> void:
 	_open_mission_select_modal()
+
+func _on_profile() -> void:
+	var profile := ResponderProfile.new()
+	profile.closed.connect(func(): pass)
+	add_child(profile)
 
 func _on_handbook() -> void:
 	var hb := PreparednessHandbook.new()
