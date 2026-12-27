@@ -15,6 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="READY OR NOT - The Last 10 Minutes"
+config/icon="res://assets/app_icon.svg"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.4")
 
