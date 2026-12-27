@@ -3,6 +3,7 @@ extends Node
 const SAVE_PATH := "user://daily_challenge.cfg"
 var last_date := ""
 var best_score := 0
+var active := false
 
 func _ready() -> void:
 	var save := ConfigFile.new()
@@ -18,6 +19,8 @@ func mission_for_today() -> int:
 	return absi(hash_value) % Campaign.MISSION_METADATA.size()
 
 func record_score(score: int) -> void:
+	if not active:
+		return
 	if score <= best_score and last_date == today_key():
 		return
 	last_date = today_key()

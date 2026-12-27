@@ -403,10 +403,12 @@ func _draw_vignette(node: Control) -> void:
 # --- MENU ACTIONS & MODALS ---
 
 func _on_new_campaign() -> void:
+	DailyChallenge.active = false
 	Campaign.reset_campaign()
 	SceneTransition.change_scene("res://scenes/mission.tscn")
 
 func _on_mission_select() -> void:
+	DailyChallenge.active = false
 	_open_mission_select_modal()
 
 func _on_profile() -> void:
@@ -442,6 +444,7 @@ func _delete_cloud_account() -> void:
 	bridge.deleteAccount(callback)
 
 func _on_daily_challenge() -> void:
+	DailyChallenge.active = true
 	Campaign.mission_id = DailyChallenge.mission_for_today()
 	SceneTransition.change_scene("res://scenes/mission.tscn")
 
