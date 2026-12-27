@@ -16,6 +16,8 @@ var flash_rect: ColorRect
 var menu_panel: PanelContainer
 var buttons: Array[Button] = []
 var active_modal_layer: CanvasLayer = null
+var auth_status_label: Label
+var auth_callback: JavaScriptObject
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -217,6 +219,18 @@ func _build_ui() -> void:
 	menu_subheading.add_theme_color_override("font_color", Color("#81949E"))
 	menu_vbox.add_child(menu_subheading)
 
+	var auth_button := Button.new()
+	auth_button.text = "SIGN IN WITH GOOGLE"
+	auth_button.custom_minimum_size = Vector2(300, 36)
+	auth_button.add_theme_font_size_override("font_size", 11)
+	auth_button.pressed.connect(_on_google_sign_in)
+	menu_vbox.add_child(auth_button)
+	auth_status_label = Label.new()
+	auth_status_label.text = "CLOUD PROFILE  /  SIGN IN TO SYNC PROGRESS"
+	auth_status_label.add_theme_font_size_override("font_size", 9)
+	auth_status_label.add_theme_color_override("font_color", Color("#81949E"))
+	menu_vbox.add_child(auth_status_label)
+
 	_create_tactical_button(menu_vbox, "DEPLOY CAMPAIGN", _on_new_campaign)
 	_create_tactical_button(menu_vbox, "MISSION SELECT", _on_mission_select)
 	_create_tactical_button(menu_vbox, "PREPAREDNESS HANDBOOK", _on_handbook)
@@ -233,6 +247,27 @@ func _build_ui() -> void:
 	menu_footer.add_theme_color_override("font_color", Color("#718590"))
 	menu_vbox.add_child(menu_footer)
 	buttons[0].grab_focus()
+
+func _on_google_sign_in() -> void:
+	if not OS.has_feature("web"):
+		auth_status_label.text = "CLOUD PROFILE  /  WEB BUILD ONLY"
+		return
+	var bridge = JavaScriptBridge.get_interface("firebaseAuthBridge")
+	if bridge == null:
+		auth_status_label.text = "CLOUD PROFILE  /  FIREBASE UNAVAILABLE"
+		return
+	auth_callback = JavaScriptBridge.create_callback(_on_auth_result)
+	auth_status_label.text = "CLOUD PROFILE  /  OPENING GOOGLE…"
+	bridge.signIn(auth_callback)
+
+func _on_auth_result(args: Array) -> void:
+	if args.is_empty():
+		return
+	var payload = JSON.parse_string(str(args[0]))
+	if payload is Dictionary and payload.get("ok", false):
+		auth_status_label.text = "SIGNED IN  /  " + str(payload.get("name", "Responder"))
+	elif payload is Dictionary:
+		auth_status_label.text = "SIGN-IN FAILED  /  " + str(payload.get("error", "Unknown error"))
 
 func _create_tactical_button(parent: Node, text: String, callback: Callable) -> Button:
 	var btn := Button.new()
