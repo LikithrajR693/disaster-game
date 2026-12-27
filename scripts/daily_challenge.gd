@@ -10,6 +10,8 @@ func _ready() -> void:
 	if save.load(SAVE_PATH) == OK:
 		last_date = str(save.get_value("daily", "date", ""))
 		best_score = int(save.get_value("daily", "best_score", 0))
+	if last_date != today_key():
+		best_score = 0
 
 func today_key() -> String:
 	return Time.get_date_string_from_system()
