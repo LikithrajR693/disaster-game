@@ -14,6 +14,8 @@ func _ready() -> void:
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_controls()
+	get_viewport().size_changed.connect(_layout_controls)
+	_layout_controls()
 	visible = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 
 func _build_controls() -> void:
@@ -39,7 +41,19 @@ func _build_controls() -> void:
 	interact.size = Vector2(160, 60)
 	interact.add_theme_font_size_override("font_size", 15)
 	interact.pressed.connect(func(): interact_pressed.emit())
+	interact.name = "MobileInteractButton"
 	add_child(interact)
+	_layout_controls()
+
+func _layout_controls() -> void:
+	if not is_instance_valid(_base):
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var safe_margin := 28.0
+	_base.position = Vector2(safe_margin, viewport_size.y - safe_margin - _joystick_radius * 2.0)
+	var interact := get_node_or_null("MobileInteractButton") as Button
+	if is_instance_valid(interact):
+		interact.position = Vector2(viewport_size.x - safe_margin - interact.size.x, viewport_size.y - safe_margin - interact.size.y)
 
 func _on_joystick_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
