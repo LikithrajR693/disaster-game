@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: ready-or-not-disaster-game
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+
