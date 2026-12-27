@@ -13,6 +13,7 @@ var hud: HUDController
 var hud_canvas: CanvasLayer
 var atmosphere_vignette: AtmosphereVignette
 var crisis_director: CrisisDirector
+var radio_comms: RadioComms
 
 # Game State
 var score: int = 1000
@@ -44,6 +45,8 @@ func _ready() -> void:
 	_setup_player()
 	_setup_hud()
 	_setup_atmosphere_overlay()
+	radio_comms = RadioComms.new()
+	add_child(radio_comms)
 	crisis_director = CrisisDirector.new()
 	crisis_director.setup(mission_id)
 	crisis_director.escalation_changed.connect(_on_escalation_changed)
@@ -341,6 +344,8 @@ func _start_mission_intro() -> void:
 		add_child(briefing)
 		return
 	player.can_move = false
+	if is_instance_valid(radio_comms):
+		radio_comms.transmit("FIELD COORDINATOR ONLINE. Maintain visual contact with civilians and report every hazard.")
 	
 	match mission_id:
 		0:
@@ -460,6 +465,8 @@ func _on_emergency_event(message: String, color: Color) -> void:
 	if mission_ended or not is_instance_valid(hud):
 		return
 	hud.update_status(message, color)
+	if is_instance_valid(radio_comms):
+		radio_comms.transmit(message)
 	SoundManager.play_hazard_alert()
 	if is_instance_valid(crisis_director):
 		crisis_director.add_pressure(4.0)
