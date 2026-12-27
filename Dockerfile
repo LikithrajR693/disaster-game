@@ -1,4 +1,4 @@
-FROM jonstonchan/godot:4.4.1-web AS build
+FROM jonstonchan/godot:4.0.1-web AS build
 
 WORKDIR /root/project
 COPY . .
