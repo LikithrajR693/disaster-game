@@ -10,6 +10,8 @@ var mission_id: int = 0
 var completed: Array[bool] = [false, false, false]
 var unlocked: Array[bool] = [true, false, false] # Unlocks sequentially
 var reports: Dictionary = {}
+const SAVE_PATH := "user://campaign.cfg"
+const SAVE_VERSION := 1
 
 # Settings State
 var sound_enabled: bool = true:
@@ -84,6 +86,7 @@ const MISSION_METADATA: Array[Dictionary] = [
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_campaign()
 	var settings := ConfigFile.new()
 	var load_result := settings.load("user://settings.cfg")
 	if load_result == ERR_FILE_NOT_FOUND:
@@ -115,17 +118,52 @@ func reset_campaign() -> void:
 	completed = [false, false, false]
 	unlocked = [true, false, false]
 	reports.clear()
+	_save_campaign()
 
 func unlock_next_mission(current_id: int) -> void:
 	if current_id + 1 < unlocked.size():
 		unlocked[current_id + 1] = true
+	_save_campaign()
 
 func record_report(id: int, report: Dictionary) -> void:
 	reports[id] = report
 	if report.get("passed", false):
 		completed[id] = true
 		unlock_next_mission(id)
+	_save_campaign()
 	mission_completed_signal.emit(id, report)
+
+func _load_campaign() -> void:
+	var save := ConfigFile.new()
+	if save.load(SAVE_PATH) != OK:
+		return
+	if int(save.get_value("campaign", "version", 0)) != SAVE_VERSION:
+		return
+	mission_id = int(save.get_value("campaign", "mission_id", 0))
+	completed = _bool_array(save.get_value("campaign", "completed", completed), completed)
+	unlocked = _bool_array(save.get_value("campaign", "unlocked", unlocked), unlocked)
+	var saved_reports: Variant = save.get_value("campaign", "reports", {})
+	if saved_reports is Dictionary:
+		reports = saved_reports
+
+func _save_campaign() -> void:
+	var save := ConfigFile.new()
+	save.set_value("campaign", "version", SAVE_VERSION)
+	save.set_value("campaign", "mission_id", mission_id)
+	save.set_value("campaign", "completed", completed)
+	save.set_value("campaign", "unlocked", unlocked)
+	save.set_value("campaign", "reports", reports)
+	var result := save.save(SAVE_PATH)
+	if result != OK:
+		push_error("Unable to save campaign: %s" % error_string(result))
+
+func _bool_array(value: Variant, fallback: Array[bool]) -> Array[bool]:
+	if not value is Array or value.size() != fallback.size():
+		return fallback.duplicate()
+	var result: Array[bool] = []
+	for item in value:
+		result.append(bool(item))
+	return result
 
 func get_campaign_summary() -> Dictionary:
 	var total_hazards := 0

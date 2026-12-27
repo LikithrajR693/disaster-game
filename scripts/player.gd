@@ -17,6 +17,8 @@ var nearby_interactable: Node2D = null
 
 var interaction_detector: Area2D
 var visuals: PlayerVisuals
+var mobile_move_direction := Vector2.ZERO
+var mobile_controls: MobileControls
 
 func _ready() -> void:
 	collision_layer = 1
@@ -47,6 +49,11 @@ func _ready() -> void:
 	visuals = PlayerVisuals.new()
 	visuals.name = "Visuals"
 	add_child(visuals)
+	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+		mobile_controls = MobileControls.new()
+		mobile_controls.move_changed.connect(_on_mobile_move_changed)
+		mobile_controls.interact_pressed.connect(_on_mobile_interact_pressed)
+		add_child(mobile_controls)
 
 func _physics_process(delta: float) -> void:
 	if not can_move or Campaign.modal_active:
@@ -57,6 +64,8 @@ func _physics_process(delta: float) -> void:
 		return
 		
 	var input_vec := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if mobile_move_direction.length_squared() > input_vec.length_squared():
+		input_vec = mobile_move_direction
 	if input_vec.length_squared() > 0.0:
 		facing_direction = input_vec
 
@@ -107,6 +116,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			SoundManager.play_ui_click()
 			interaction_requested.emit(nearby_interactable)
 			get_viewport().set_input_as_handled()
+
+func _on_mobile_move_changed(direction: Vector2) -> void:
+	mobile_move_direction = direction
+	if direction.length_squared() > 0.01:
+		facing_direction = direction
+
+func _on_mobile_interact_pressed() -> void:
+	if can_move and not Campaign.modal_active and is_instance_valid(nearby_interactable):
+		SoundManager.play_ui_click()
+		interaction_requested.emit(nearby_interactable)
 
 func _on_area_entered(_area: Area2D) -> void:
 	_update_nearest_interactable()
