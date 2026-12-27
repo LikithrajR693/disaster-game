@@ -745,6 +745,41 @@ func _open_settings_modal() -> void:
 	)
 	performance_row.add_child(performance_btn)
 
+	var language_row := HBoxContainer.new()
+	vbox.add_child(language_row)
+	var language_lbl := Label.new()
+	language_lbl.text = Localization.translate("language") + ":"
+	language_lbl.custom_minimum_size = Vector2(300, 36)
+	language_lbl.add_theme_font_size_override("font_size", 16)
+	language_row.add_child(language_lbl)
+	var language_btn := Button.new()
+	language_btn.text = Localization.language.to_upper()
+	language_btn.custom_minimum_size = Vector2(220, 36)
+	language_btn.pressed.connect(func():
+		var languages := ["en", "hi", "kn"]
+		var index := languages.find(Localization.language)
+		Localization.set_language(languages[(index + 1) % languages.size()])
+		language_btn.text = Localization.language.to_upper()
+		language_lbl.text = Localization.translate("language") + ":"
+	)
+	language_row.add_child(language_btn)
+
+	var classroom_row := HBoxContainer.new()
+	vbox.add_child(classroom_row)
+	var classroom_lbl := Label.new()
+	classroom_lbl.text = Localization.tr("classroom") + ":"
+	classroom_lbl.custom_minimum_size = Vector2(300, 36)
+	classroom_lbl.add_theme_font_size_override("font_size", 16)
+	classroom_row.add_child(classroom_lbl)
+	var classroom_toggle := CheckButton.new()
+	classroom_toggle.button_pressed = Localization.classroom_mode
+	classroom_toggle.text = "ON" if Localization.classroom_mode else "OFF"
+	classroom_toggle.toggled.connect(func(enabled: bool):
+		Localization.set_classroom_mode(enabled)
+		classroom_toggle.text = "ON" if enabled else "OFF"
+	)
+	classroom_row.add_child(classroom_toggle)
+
 	var delete_btn := Button.new()
 	delete_btn.text = "DELETE CLOUD ACCOUNT"
 	delete_btn.custom_minimum_size = Vector2(260, 36)

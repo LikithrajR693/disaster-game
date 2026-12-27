@@ -63,8 +63,8 @@ func _on_joystick_input(event: InputEvent) -> void:
 			move_changed.emit(_stick)
 		return
 	if event is InputEventScreenDrag or event is InputEventScreenTouch:
-		var local := event.position - _base.global_position - _base.size * 0.5
-		_stick = local.limit_length(_joystick_radius) / _joystick_radius
+		var local_position: Vector2 = Vector2(event.position) - _base.global_position - _base.size * 0.5
+		_stick = local_position.limit_length(_joystick_radius) / _joystick_radius
 		_update_thumb()
 		move_changed.emit(_stick)
 
