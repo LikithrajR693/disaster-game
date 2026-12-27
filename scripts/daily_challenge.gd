@@ -28,4 +28,7 @@ func record_score(score: int) -> void:
 	var save := ConfigFile.new()
 	save.set_value("daily", "date", last_date)
 	save.set_value("daily", "best_score", best_score)
-	save.save(SAVE_PATH)
+	var temp_path := SAVE_PATH + ".tmp"
+	if save.save(temp_path) == OK:
+		if FileAccess.file_exists(SAVE_PATH): DirAccess.remove_absolute(SAVE_PATH)
+		DirAccess.rename_absolute(temp_path, SAVE_PATH)

@@ -29,4 +29,7 @@ func _unlock(id: String) -> void:
 func _save() -> void:
 	var save := ConfigFile.new()
 	save.set_value("achievements", "unlocked", unlocked)
-	save.save(SAVE_PATH)
+	var temp_path := SAVE_PATH + ".tmp"
+	if save.save(temp_path) == OK:
+		if FileAccess.file_exists(SAVE_PATH): DirAccess.remove_absolute(SAVE_PATH)
+		DirAccess.rename_absolute(temp_path, SAVE_PATH)

@@ -129,7 +129,13 @@ func _save_settings() -> void:
 	settings.set_value("accessibility", "haptics", haptics_enabled)
 	settings.set_value("accessibility", "high_contrast", high_contrast_enabled)
 	settings.set_value("campaign", "onboarding_complete", onboarding_complete)
-	var save_result := settings.save("user://settings.cfg")
+	var settings_path := "user://settings.cfg"
+	var temp_path := settings_path + ".tmp"
+	var save_result := settings.save(temp_path)
+	if save_result == OK:
+		if FileAccess.file_exists(settings_path):
+			DirAccess.remove_absolute(settings_path)
+		save_result = DirAccess.rename_absolute(temp_path, settings_path)
 	if save_result != OK:
 		push_error("Unable to save settings: %s" % error_string(save_result))
 
@@ -173,7 +179,12 @@ func _save_campaign() -> void:
 	save.set_value("campaign", "completed", completed)
 	save.set_value("campaign", "unlocked", unlocked)
 	save.set_value("campaign", "reports", reports)
-	var result := save.save(SAVE_PATH)
+	var temp_path := SAVE_PATH + ".tmp"
+	var result := save.save(temp_path)
+	if result == OK:
+		if FileAccess.file_exists(SAVE_PATH):
+			DirAccess.remove_absolute(SAVE_PATH)
+		result = DirAccess.rename_absolute(temp_path, SAVE_PATH)
 	if result != OK:
 		push_error("Unable to save campaign: %s" % error_string(result))
 
