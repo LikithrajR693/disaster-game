@@ -420,6 +420,27 @@ func _on_privacy_policy() -> void:
 	else:
 		OS.shell_open("https://disaster-game.onrender.com/privacy-policy.html")
 
+func _confirm_account_deletion() -> void:
+	var confirmation := ConfirmationDialog.new()
+	confirmation.title = "DELETE CLOUD ACCOUNT"
+	confirmation.dialog_text = "This permanently deletes your Firebase account. Local offline progress on this device is not affected. Continue?"
+	confirmation.confirmed.connect(_delete_cloud_account)
+	add_child(confirmation)
+	confirmation.popup_centered()
+
+func _delete_cloud_account() -> void:
+	if not OS.has_feature("web"):
+		return
+	var bridge = JavaScriptBridge.get_interface("firebaseAuthBridge")
+	if bridge == null:
+		auth_status_label.text = "ACCOUNT DELETION  /  FIREBASE UNAVAILABLE"
+		return
+	var callback := JavaScriptBridge.create_callback(func(args: Array):
+		var payload = JSON.parse_string(str(args[0])) if not args.is_empty() else {}
+		auth_status_label.text = "ACCOUNT DELETED" if payload is Dictionary and payload.get("ok", false) else "DELETION FAILED  /  REAUTHENTICATION MAY BE REQUIRED"
+	)
+	bridge.deleteAccount(callback)
+
 func _on_daily_challenge() -> void:
 	Campaign.mission_id = DailyChallenge.mission_for_today()
 	SceneTransition.change_scene("res://scenes/mission.tscn")
@@ -713,6 +734,14 @@ func _open_settings_modal() -> void:
 		SoundManager.play_ui_click()
 	)
 	performance_row.add_child(performance_btn)
+
+	var delete_btn := Button.new()
+	delete_btn.text = "DELETE CLOUD ACCOUNT"
+	delete_btn.custom_minimum_size = Vector2(260, 36)
+	delete_btn.disabled = not OS.has_feature("web")
+	delete_btn.tooltip_text = "Available after signing in on the web build"
+	delete_btn.pressed.connect(_confirm_account_deletion)
+	vbox.add_child(delete_btn)
 	
 	# Tactical Controls Cheatsheet
 	var cheat_panel := Panel.new()
