@@ -1,15 +1,23 @@
 (function () {
-  var c = document.createElement('script');
-  c.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
-  c.crossOrigin = 'anonymous';
-  c.onload = function () {
-    var a = document.createElement('script');
-    a.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';
-    a.crossOrigin = 'anonymous';
-    a.onload = function () {
-      firebase.initializeApp({apiKey:'AIzaSyDkSnD8raYVISlSFuHBRrJzHRFrvyalf_k',authDomain:'disaster-game.firebaseapp.com',projectId:'disaster-game',storageBucket:'disaster-game.firebasestorage.app',messagingSenderId:'350352348885',appId:'1:350352348885:web:a9d4d6ff9e15738004345c'});
-      var b=document.createElement('button'); b.textContent='SIGN IN WITH GOOGLE'; b.style='position:fixed;top:20px;right:20px;z-index:9999;padding:12px 18px;background:#4285f4;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer'; document.body.appendChild(b);
-      b.onclick=function(){firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(r){b.textContent='SIGNED IN: '+(r.user.displayName||r.user.email);}).catch(function(e){b.textContent='SIGN-IN ERROR'; console.error(e);});};
-    }; document.head.appendChild(a);
-  }; document.head.appendChild(c);
+  var config = {apiKey: 'AIzaSyDkSnD8raYVISlSFuHBRrJzHRFrvyalf_k', authDomain: 'disaster-game.firebaseapp.com', projectId: 'disaster-game', storageBucket: 'disaster-game.firebasestorage.app', messagingSenderId: '350352348885', appId: '1:350352348885:web:a9d4d6ff9e15738004345c'};
+  var pending = [];
+  var ready = false;
+  window.firebaseAuthBridge = {signIn: function (callback) { if (!ready) pending.push(callback); else signIn(callback); }};
+  function signIn(callback) {
+    firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function (result) {
+      var user = result.user;
+      callback(JSON.stringify({ok: true, uid: user.uid, name: user.displayName || 'Responder', email: user.email || ''}));
+    }).catch(function (error) { callback(JSON.stringify({ok: false, error: error.code || error.message || 'Sign-in failed'})); });
+  }
+  function load(src, done) {
+    var script = document.createElement('script'); script.src = src; script.crossOrigin = 'anonymous'; script.onload = done;
+    script.onerror = function () { pending.splice(0).forEach(function (callback) { callback(JSON.stringify({ok: false, error: 'Firebase SDK failed to load'})); }); };
+    document.head.appendChild(script);
+  }
+  load('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js', function () {
+    load('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js', function () {
+      if (!firebase.apps.length) firebase.initializeApp(config);
+      ready = true; pending.splice(0).forEach(signIn);
+    });
+  });
 }());
